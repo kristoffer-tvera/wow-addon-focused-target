@@ -12,14 +12,7 @@ Place this folder in `World of Warcraft\_retail_\Interface\AddOns\`. The folder 
 
 ## Commands
 
-- `/ft` shows achievement, missing and done lists, and scan state
-- `/ft scan` restarts the scan (inside a supported battleground)
-- `/ft test` shows the toast with fake names
-- `/ft congrats` shows the congratulation
-
-## Debugging
-
-`DEBUG = true` at the top of `FocusedTarget.lua` enables verbose chat output (zone info, scan progress, raw score rows). Set it to `false` to keep only notifications.
+- `/ft debug` toggles verbose chat output (zone info, scan progress, raw score rows). Off by default, and the setting is saved between sessions.
 
 ## Tests
 

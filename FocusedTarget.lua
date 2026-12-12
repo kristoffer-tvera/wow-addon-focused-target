@@ -1,9 +1,9 @@
 local ADDON_NAME, ns = ...
 local Logic = ns.Logic
 
--- Set to false to silence verbose output. Toast, notifications and the
--- congratulation always show.
-local DEBUG = true
+-- Verbose output is off by default. Players opt in with "/ft debug" (saved
+-- in FocusedTargetDB). Toast, notifications and the congratulation always show.
+local DEBUG = false
 
 local SCAN_DELAY = 2      -- seconds: first scan delay and retry interval
 local TOAST_HOLD = 6      -- seconds the toast stays fully visible
@@ -142,7 +142,7 @@ local function Notify(names)
     end
     ShowToast(names)
     if SOUNDKIT and SOUNDKIT.READY_CHECK then
-        PlaySound(SOUNDKIT.READY_CHECK)
+        PlaySound(SOUNDKIT.READY_CHECK, "Master")
     end
 end
 
@@ -269,38 +269,16 @@ end
 ---------------------------------------------------------------------------
 -- Slash command
 ---------------------------------------------------------------------------
-local function PrintStatus()
-    RefreshCriteria(false)
-    local total = #state.missingList + #state.doneList
-    Print(("Achievement: %s (ID %s)"):format(tostring(state.achievementName), tostring(state.achievementID)))
-    Print(("Missing %d/%d: %s"):format(#state.missingList, total,
-        #state.missingList > 0 and table.concat(state.missingList, ", ") or "-"))
-    Print(("Done %d/%d: %s"):format(#state.doneList, total,
-        #state.doneList > 0 and table.concat(state.doneList, ", ") or "-"))
-    if state.expected then
-        Print(("In supported battleground (map %s), expecting %d enemies. Scan %s after %d attempt(s)."):format(
-            tostring(state.mapID), state.expected, state.scanDone and "complete" or "running", state.scanAttempts))
-    else
-        Print("Not in a supported battleground.")
-    end
-end
-
 SLASH_FOCUSEDTARGET1 = "/ft"
 SlashCmdList["FOCUSEDTARGET"] = function(msg)
     msg = (msg or ""):lower():match("^%s*(.-)%s*$")
-    if msg == "test" then
-        Notify({ "Test Champion One", "Test Champion Two" })
-    elseif msg == "congrats" then
-        Congratulate()
-    elseif msg == "scan" then
-        if state.expected then
-            StartScan()
-        else
-            Print("Not in a supported battleground.")
-        end
+    if msg == "debug" then
+        DEBUG = not DEBUG
+        FocusedTargetDB = FocusedTargetDB or {}
+        FocusedTargetDB.debug = DEBUG
+        Print("Debug mode " .. (DEBUG and "|cff00ff00on|r" or "|cffff4040off|r") .. ".")
     else
-        PrintStatus()
-        Print("Commands: /ft, /ft scan, /ft test, /ft congrats")
+        Print("Usage: /ft debug (toggle verbose output)")
     end
 end
 
@@ -315,7 +293,9 @@ frame:RegisterEvent("CRITERIA_UPDATE")
 
 frame:SetScript("OnEvent", function(_, event, arg1)
     if event == "PLAYER_LOGIN" then
-        Debug("Loaded. DEBUG output is on. Type /ft for status.")
+        FocusedTargetDB = FocusedTargetDB or {}
+        DEBUG = FocusedTargetDB.debug == true
+        Debug("Loaded. Debug output is on. Type /ft debug to turn it off.")
     elseif event == "PLAYER_ENTERING_WORLD" then
         OnEnteringWorld()
     elseif event == "CRITERIA_UPDATE" then

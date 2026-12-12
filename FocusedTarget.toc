@@ -2,6 +2,7 @@
 ## Title: Focused Target
 ## Notes: Alerts you when a champion you still need for the "Focused Target" achievement is in your Training Grounds battleground.
 ## Version: 12.1.7
+## SavedVariables: FocusedTargetDB
 
 FocusedTarget_Logic.lua
 FocusedTarget.lua
